@@ -11,7 +11,7 @@ const routeHandler = (req: IncomingMessage, res: ServerResponse) => {
       "content-type": "application/json",
     });
     // res.end('This is root route, Hello World')
-    res.end(JSON.stringify({ message: "This is root route, Hello World" }));
+    res.end(JSON.stringify({ message: "This is root route!" }));
   } else if (url?.startsWith("/products")) {
     productController(req, res)
     // res.writeHead(200, {
