@@ -51,30 +51,74 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     });
 
     res.end(JSON.stringify({ message: "Product retrieved", data: product }));
-  }
-  else if(method === 'POST' && url === '/products') {
+  } else if (method === "POST" && url === "/products") {
     // jehetu promise return korbe
-    const body = await bodyParser(req)
+    const body = await bodyParser(req);
     // console.log(body);
 
-    const newProduct  = {
-        id: Date.now(),
-        ...body
-    }
-    
-    
+    const newProduct = {
+      id: Date.now(),
+      ...body,
+    };
+
     const products = productService();
-    products.push(newProduct)
-    createProduct(products)
+    products.push(newProduct);
+    createProduct(products);
 
     res.writeHead(201, {
-        'content-type': 'application/json'
-    })
-    res.end(JSON.stringify({
+      "content-type": "application/json",
+    });
+    res.end(
+      JSON.stringify({
         message: "Product created successfully",
-        data: newProduct
-    }))
+        data: newProduct,
+      }),
+    );
+  } else if (method === "PUT" && id !== null) {
+    const body = await bodyParser(req);
+    const products = productService();
 
+    const index = products.findIndex((p: IProduct) => p.id === id);
+
+    if (index < 0) {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          message: "Product not found",
+        }),
+      );
+    }
+
+    products[index] = { id: products[index].id, ...body };
+
+    createProduct(products);
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        message: "Product updated successfully",
+        data: products[index],
+      }),
+    );
+  } else if (method === "DELETE" && id !== null) {
+    const products = productService();
+    const index = products.findIndex((p: IProduct) => p.id === id);
+    if (index < 0) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          message: "Product Not Found!",
+        }),
+      );
+    }
+
+    products.splice(index, 1);
+    createProduct(products);
+
+    res.end(
+      JSON.stringify({
+        message: "Product deleted successfully",
+      }),
+    );
   }
 };
 
