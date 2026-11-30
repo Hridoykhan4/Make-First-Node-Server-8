@@ -46,6 +46,12 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
   } else if (method === "GET" && id !== null) {
     const products = productService();
     const product = products.find((p: IProduct) => p.id === id);
+
+    if(!product) {
+        res.writeHead(404, {'content-type': 'application/json'});
+        res.end(JSON.stringify({message: "Product not found"}))
+    }
+
     res.writeHead(200, {
       "content-type": "application/json",
     });
@@ -114,6 +120,7 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     products.splice(index, 1);
     createProduct(products);
 
+    res.writeHead(200, { "Content-Type": "application/json" });
     res.end(
       JSON.stringify({
         message: "Product deleted successfully",
