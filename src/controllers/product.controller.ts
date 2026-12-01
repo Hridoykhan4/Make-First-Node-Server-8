@@ -35,41 +35,34 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
 
   // Get All Product
   if (url === "/products" && method === "GET") {
-
-    try{
-        sendResponse(res, true, 200, 'Products retrieved successfully', products)    
-        // res.writeHead(200, {
-        //   "content-type": "application/json",
-        // });
-        // res.end(
-        //   JSON.stringify({
-        //     message: "Products retrieved successfully",
-        //     data: products,
-        //   }),
-        // );
+    try {
+      sendResponse(res, true, 200, "Products retrieved successfully", products);
+      // res.writeHead(200, {
+      //   "content-type": "application/json",
+      // });
+      // res.end(
+      //   JSON.stringify({
+      //     message: "Products retrieved successfully",
+      //     data: products,
+      //   }),
+      // );
+    } catch (err) {
+      sendResponse(res, false, 500, "Internal Server Error");
     }
-    catch(err) {
-        sendResponse(res, false, 500, 'Internal Server Error')
-    }
-  } 
-  else if (method === "GET" && id !== null) {
+  } else if (method === "GET" && id !== null) {
+    try {
+      const products = productService();
+      const product = products.find((p: IProduct) => p.id === id);
 
-    try{
-
-        const products = productService();
-        const product = products.find((p: IProduct) => p.id === id);
-    
-        if(!product) {
-            return sendResponse(res, false, 404, "Product not found")
-            // res.writeHead(404, {'content-type': 'application/json'});
-            // res.end(JSON.stringify({message: "Product not found"}))
-        }
-        sendResponse(res, true, 200, 'Product retrieved', product)
+      if (!product) {
+        return sendResponse(res, false, 404, "Product not found");
+        // res.writeHead(404, {'content-type': 'application/json'});
+        // res.end(JSON.stringify({message: "Product not found"}))
+      }
+      sendResponse(res, true, 200, "Product retrieved", product);
+    } catch (err) {
+      sendResponse(res, false, 500, "Internal Server Error");
     }
-    catch(err){
-        sendResponse(res, false, 500, "Internal Server Error")
-    }
-
   } else if (method === "POST" && url === "/products") {
     // jehetu promise return korbe
     const body = await bodyParser(req);
@@ -84,7 +77,7 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     products.push(newProduct);
     createProduct(products);
 
-    sendResponse(res, true, 201, 'Product created Successfully', newProduct)
+    sendResponse(res, true, 201, "Product created Successfully", newProduct);
 
     // res.writeHead(201, {
     //   "content-type": "application/json",
@@ -113,34 +106,30 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     products[index] = { id: products[index].id, ...body };
 
     createProduct(products);
-    res.writeHead(200, { "content-type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Product updated successfully",
-        data: products[index],
-      }),
+    sendResponse(
+      res,
+      true,
+      200,
+      "Product updated successfully",
+      products[index],
     );
+    // res.writeHead(200, { "content-type": "application/json" });
+    // res.end(
+    //   JSON.stringify({
+    //     message: "Product updated successfully",
+    //     data: products[index],
+    //   }),
+    // );
   } else if (method === "DELETE" && id !== null) {
     const products = productService();
     const index = products.findIndex((p: IProduct) => p.id === id);
     if (index < 0) {
-      res.writeHead(404, { "Content-Type": "application/json" });
-      res.end(
-        JSON.stringify({
-          message: "Product Not Found!",
-        }),
-      );
+      sendResponse(res, false, 404, "Product not found");
     }
 
     products.splice(index, 1);
     createProduct(products);
-
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Product deleted successfully",
-      }),
-    );
+    sendResponse(res, true, 200, "Product deleted Successfully");
   }
 };
 

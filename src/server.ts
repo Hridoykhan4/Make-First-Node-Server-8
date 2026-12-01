@@ -1,5 +1,6 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from "http";
 import routeHandler from "./routes/route";
+import config from "./config";
 
 const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
 
@@ -35,6 +36,6 @@ const server: Server = createServer((req: IncomingMessage, res: ServerResponse) 
     // }
 })
 
-server.listen(5000, () => {
-    console.log('Server is successfully running');
+server.listen(config.port, () => {
+    console.log(`Server is successfully running ${config.port}`);
 })
