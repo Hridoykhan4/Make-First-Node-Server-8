@@ -3,11 +3,21 @@ import { pool } from "../../db";
 const createProfileIntoDB = async (payload: any) => {
     const { user_id, bio, address, phone, gender } = payload;
 
+    // database crash korbe jodi oi id wala user database e na thake,
+
+    // so user_id diye amra database e khuje dekhbo oi user Ta ase kina
+
+    // users er id er shathe match korailam
     const user = await pool.query(
         `
-            SELECT * 
-        `
+            SELECT * FROM users where id=$1
+        `,
+        [user_id]
     )
+
+    if(user.rowCount === 0) {
+        throw new Error('User not exist in the database')
+    }
 
     const result = await pool.query(
         `
