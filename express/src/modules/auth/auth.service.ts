@@ -61,7 +61,7 @@ const generateAccessToken = async(token: string) => {
     token,
     config.refresh_secret
   ) as JwtPayload
-
+ 
   const user = await pool.query(
     `
     SELECT * FROM users WHERE email=$1
@@ -70,14 +70,14 @@ const generateAccessToken = async(token: string) => {
   )
 
   if(user.rowCount === 0){
-    throw new Error("Forbidden!!")
+    throw new Error("User not found !!")
   }
 
   if(!user.rows[0].is_active){
     throw new Error("Forbidden")
   }
 
-  const jwtPayload = {
+  const jwtPayload = {  
     id: user.rows[0].id,
     name: user.rows[0].name,
     email: user.rows[0].email,
@@ -94,4 +94,5 @@ const generateAccessToken = async(token: string) => {
 
 export const authService = {
   loginUserIntoDB,
+  generateAccessToken,
 };
