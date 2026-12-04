@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { authService } from "./authService";
+import { authService } from "./auth.service";
 
 const loginUser = async (req: Request, res: Response) => {
   try {

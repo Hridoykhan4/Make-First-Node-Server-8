@@ -6,9 +6,19 @@ import express, {
 import { userRoute } from "./modules/users/user.route";
 import { profileRoute } from "./modules/profile/profile.route";
 import { authRoute } from "./modules/auth/auth.route";
+import globalErrorHandler from "./middleware/globalErrorHandler";
+import cors from 'cors'
 // import logger from "./middleware/logger";
 const app: Application = express();
 // import fs from 'fs'
+
+const corsOptions = {  
+  // jehetu nextjs chole 3000 e
+  origin: ['http://localhost:3000'],
+  optionsSuccessStatus: 200
+}
+
+app.use(cors(corsOptions))
 
 app.use(express.json());
 app.use(express.text());
@@ -37,6 +47,9 @@ app.get("/", (req: Request, res: Response) => {
     author: "PH",
   });
 });
+
+// Global error Handling Middleware
+app.use(globalErrorHandler);
 
 // Pool ekTa class
 
